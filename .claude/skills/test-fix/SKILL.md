@@ -145,10 +145,10 @@ Run this step only when the failure identifier is a Bug key. The Bug replaces th
 
 ### Claim the Failure
 
-1. Check Jira for an LPD ticket whose summary contains `<test-name>` and is labeled `claude-test-fix`. Decide whether it already covers this failure by its state:
+1. Check Jira for an LPD ticket whose summary contains `<test-name>`. Decide whether it already covers this failure by its state:
 
-	- **Unresolved** (Open, In Progress, or any nonresolved state) → claimed, skip. Someone is already working on it.
-	- **Resolved** → find the ticket's PR by following the `pr` skill's rules for where it is recorded, derive its fix commit, and test whether it already reached the build that failed, judging by `git merge-base --is-ancestor <fixSha> <buildSha>`:
+	- **Unresolved** (Open, In Progress, or any nonresolved state), with or without the `claude-test-fix` label → claimed, skip. Someone is already working on it. A person or another automation can create the ticket without the label.
+	- **Resolved** and labeled `claude-test-fix` → find the ticket's PR by following the `pr` skill's rules for where it is recorded, derive its fix commit, and test whether it already reached the build that failed, judging by `git merge-base --is-ancestor <fixSha> <buildSha>`:
 		- **Fix commit is an ancestor of `<buildSha>`** → the fix was already present when this build ran, yet the test still failed, so it does not cover this occurrence → proceed.
 		- **Fix commit is not yet in `<buildSha>`** → Testray has not retested since the fix merged, so the failure is already addressed → skip.
 		- **No fix commit found** (test-only ticket, unmerged commit, or a nonfixing resolution) → fall back to the resolution date: resolved before `<failureDate>` proceeds, resolved on or after skips.
