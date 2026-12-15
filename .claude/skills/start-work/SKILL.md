@@ -37,6 +37,8 @@ Assign the parent to the user and apply the transitions below. When the parent i
 
 For a Story, apply the two transitions in sequence: `41` moves it to **Ready for Development**, which triggers Jira to autocreate the **Technical Task** subtask, then `61` moves it to **In Development**.
 
+The transition IDs above are the usual path from a freshly opened ticket, but a ticket's available transitions depend on its current status and its project's workflow, so a listed ID may be absent. Before applying one, fetch the available transitions with `GET /rest/api/3/issue/<KEY>/transitions`, and when the listed ID is not among them, follow the offered transition that leads toward the **Destination** instead, refetching after each step until the ticket reaches it. For example, a Bug opened in **Open** may reach **In Progress** through **Selected for Development** rather than through `61` directly. Stop and report only when no offered transition advances toward the destination, rather than leaving the ticket untouched.
+
 ## Start Work on the Child
 
 Skip for **Bug**. For **Story** / **Task**, refetch the parent's subtasks until the **Technical Task** appears, then assign it to the user and transition it:
