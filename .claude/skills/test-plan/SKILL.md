@@ -1,14 +1,17 @@
 ---
 
 allowed-tools: [Agent, Bash, Glob, Grep, Read]
-description: Generate a targeted local test plan for branch changes. Use when the user wants to know which tests to run before merging, asks for a test plan, wants to validate changes locally, or mentions running tests for their branch. This skill analyzes commits on top of master. It builds and starts the portal, then writes and runs a shell script of integration, Playwright, and Poshi tests that fits a 20 minute local budget.
+argument-hint: "[base-ref]"
+description: Generate a targeted local test plan for branch changes. Use when the user wants to know which tests to run before merging, asks for a test plan, wants to validate changes locally, or mentions running tests for their branch. This skill analyzes commits on top of master, or on top of a base ref that the user passes. It builds and starts the portal, then writes and runs a shell script of integration, Playwright, and Poshi tests that fits a 20 minute local budget.
 name: test-plan
 
 ---
 
 # Test Plan Generator
 
-Produce a runnable shell script that executes the tests most likely to regress given the current branch's changes compared to master.
+Produce a runnable shell script that executes the tests most likely to regress given the current branch's changes compared to the base.
+
+The base is `master`. When `${ARGUMENTS}` names a ref, such as a release branch or a release tag for a backport, the base is that ref. Every command below uses `<base>`.
 
 The full test suite takes hours to run, so the team merges aggressively and relies on a daily full-suite run that delivers results within 24 hours of merge. This skill produces a focused premerge script (under 20 minutes) that mitigates risk without attempting full coverage — its goal is to catch the most likely regressions, not every possible one.
 
@@ -27,8 +30,8 @@ ${CLAUDE_SKILL_DIR}/references/test-organization.md
 ### Understand the Changes
 
 ```bash
-git diff master...HEAD --name-only
-git log master..HEAD --oneline
+git diff <base>...HEAD --name-only
+git log <base>..HEAD --oneline
 ```
 
 Read the changed files to understand what the changes actually do — not merely which files were touched, but what behavior changed. This understanding drives the test selection.
@@ -38,7 +41,7 @@ Read the changed files to understand what the changes actually do — not merely
 Every plan includes these tests:
 
 - **Smoke Tests**: For each row of the table after this list that the diff matches, include that row's test from `modules/test/portal-smoke-test`.
-- **Tests the Branch Changed**: Include every integration test, Playwright spec, and Poshi testcase that `git diff --name-only master...HEAD` lists.
+- **Tests the Branch Changed**: Include every integration test, Playwright spec, and Poshi testcase that `git diff --name-only <base>...HEAD` lists.
 
 | Changed Path | Condition | Test |
 | --- | --- | --- |
