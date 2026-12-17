@@ -2,7 +2,7 @@
 
 allowed-tools: [Agent, Bash, Glob, Grep, Read]
 argument-hint: "[base-ref]"
-description: Generate a targeted local test plan for branch changes. Use when the user wants to know which tests to run before merging, asks for a test plan, wants to validate changes locally, or mentions running tests for their branch. This skill analyzes commits on top of master, or on top of a base ref that the user passes. It builds and starts the portal, then writes and runs a shell script of integration, Playwright, and Poshi tests that fits a 20 minute local budget.
+description: Generate a targeted local test plan for branch changes. Use when the user wants to know which tests to run before merging, asks for a test plan, wants to validate changes locally, or mentions running tests for their branch. This skill analyzes commits on top of the ref that the branch starts from: master, a release branch, or a release tag. It builds and starts the portal, then writes and runs a shell script of integration, Playwright, and Poshi tests that fits a 20 minute local budget.
 name: test-plan
 
 ---
@@ -11,7 +11,21 @@ name: test-plan
 
 Produce a runnable shell script that executes the tests most likely to regress given the current branch's changes compared to the base.
 
-The base is `master`. When `${ARGUMENTS}` names a ref, such as a release branch or a release tag for a backport, the base is that ref. Every command below uses `<base>`.
+The base is the ref that the branch starts from. When `${ARGUMENTS}` names a ref, such as a release branch or a release tag, use that ref. Otherwise, take the candidate with the fewest commits between it and `HEAD`. The candidates are `master`, each remote `release-*` branch, and the nearest release tag. Fetch the release branches first, because an old ref gives a wrong count.
+
+```bash
+{
+	echo master
+	git for-each-ref --format='%(refname:short)' 'refs/remotes/*/release-*'
+	git describe --abbrev=0 --match '20[0-9][0-9].q[1-4].*' --tags HEAD 2>/dev/null
+	git describe --abbrev=0 --match '7.4.13-u*' --tags HEAD 2>/dev/null
+} | while read -r ref
+do
+	echo "$(git rev-list --count "${ref}..HEAD") ${ref}"
+done | sort --numeric-sort | head --lines=1
+```
+
+Write the base and its commit count in the header of the script. A branch that starts on the branch of another open pull has no candidate, so pass its base as the argument. Every command below uses `<base>`.
 
 The full test suite takes hours to run, so the team merges aggressively and relies on a daily full-suite run that delivers results within 24 hours of merge. This skill produces a focused premerge script (under 20 minutes) that mitigates risk without attempting full coverage — its goal is to catch the most likely regressions, not every possible one.
 
