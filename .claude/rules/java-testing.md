@@ -38,4 +38,4 @@ Write each test case as its own call rather than a loop (rule 609), set up the o
 
 ## No Explanatory Comments
 
-Do not explain the test in comments; put the rationale in the commit message instead. The comments that do belong are short labels for scenario blocks, sorted per rule 205, and rule 905 governs their form.
+Do not write comments in a test method; put the rationale in the commit message instead (rule 508). Keep only a comment that gives a reason the code cannot show. When a method already has labels for its scenario blocks, sort them per rule 205, and rule 905 governs their form.

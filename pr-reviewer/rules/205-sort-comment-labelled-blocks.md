@@ -2,6 +2,8 @@
 
 When a method body is divided into scenario blocks, each introduced by its own inline comment, order the blocks alphabetically by the comment's text. This extends rule 202 to statement blocks inside a method body: rule 202 covers method calls, parameters, sibling declarations, and literal lists, and does not reach comment labelled blocks. Reordering the blocks carries the first local variable declaration with them: the variable is declared in whichever block now comes first and reassigned in the rest, so a block that moves to the front takes the declaration and a block that moves down loses it, per rule 203.
 
+Rule 508 keeps new comments out of the methods of Java and JavaScript code, so there this rule sorts only the labelled blocks that a method already has.
+
 When the blocks differ only by one literal argument, the comments are noise: drop them and sort the blocks by that literal instead.
 
 **Rationale:** Scenario blocks in a test read as a list, and an arbitrary list order forces the reader to scan every block to find one scenario and drops new scenarios into random positions, which makes diffs noisier. Alphabetical order gives every scenario one predictable place.
