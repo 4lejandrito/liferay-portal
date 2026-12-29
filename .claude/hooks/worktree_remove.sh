@@ -36,4 +36,4 @@ function main {
 	git worktree remove "${worktree_path}"
 }
 
-main "${@}"
+main

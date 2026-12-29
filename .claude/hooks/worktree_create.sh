@@ -507,4 +507,4 @@ function _set_worktree_paths {
 		"${file}"
 }
 
-main "${@}"
+main
