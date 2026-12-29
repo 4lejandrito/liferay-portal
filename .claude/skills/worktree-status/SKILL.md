@@ -21,7 +21,7 @@ Parse `${ARGUMENTS}` and conversation context:
 
 ## Port Defaults
 
-Offset 0 is reserved for the main worktree. All ports shift by the same offset N: `port = default + N`.
+Offset 0 is reserved for the main worktree. All ports shift by the same offset N: `port = default + N`. The exception is Arquillian, where a worktree uses `32863 + N`, because the Arquillian test client opens its own socket on the first free port from 32764.
 
 | Service | Default | Config Location |
 | --- | --- | --- |

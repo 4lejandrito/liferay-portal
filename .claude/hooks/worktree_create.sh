@@ -49,7 +49,7 @@ function _all_ports_free_for_offset {
 
 	local base
 
-	for base in 8080 8005 8009 8443 8000 11311 9201 9301 4000 32763 42763
+	for base in 8080 8005 8009 8443 8000 11311 9201 9301 4000 32863 42763
 	do
 		nc -z localhost "$((base + offset))" >/dev/null 2>&1 && return 1
 	done
@@ -183,7 +183,7 @@ function _reuse_worktree {
 }
 
 function _set_arquillian_port {
-	local target=$((32763 + OFFSET))
+	local target=$((32863 + OFFSET))
 
 	local config_file="${BUNDLES_DIR}/osgi/configs/com.liferay.arquillian.extension.junit.bridge.connector.ArquillianConnector.config"
 
